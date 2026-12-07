@@ -1,0 +1,80 @@
+<div class="min-h-screen">
+  <header class="bg-gradient-to-br from-emerald-700 to-teal-600 pb-24 pt-8 text-white">
+    <div class="mx-auto max-w-6xl px-4">
+      <p class="text-sm font-medium text-emerald-100">Finanças pessoais</p>
+      <h1 class="text-3xl font-bold tracking-tight">Controle de Gastos</h1>
+      <p class="mt-1 text-emerald-50">Anote o que entra e o que sai e veja para onde vai o seu dinheiro.</p>
+    </div>
+  </header>
+
+  <main class="mx-auto -mt-16 max-w-6xl space-y-6 px-4 pb-12">
+    <app-summary-cards [summary]="summary()" [periodLabel]="periodLabel()" />
+
+    <p role="status" aria-live="polite" class="sr-only">{{ message() }}</p>
+
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
+      <app-transaction-form
+        [editing]="editing()"
+        [today]="today"
+        (saved)="save($event)"
+        (cancelled)="editing.set(null)"
+      />
+
+      <section aria-labelledby="lista-titulo" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-4 flex items-baseline justify-between gap-2">
+          <h2 id="lista-titulo" class="text-lg font-semibold text-slate-900">Lançamentos</h2>
+          <span class="text-sm text-slate-500" data-testid="list-count">
+            {{ visible().length }} {{ visible().length === 1 ? 'item' : 'itens' }}
+          </span>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label for="filter-month" class="text-sm font-medium text-slate-600">Filtrar por mês</label>
+            <select
+              id="filter-month"
+              (change)="setFilter('month', $event)"
+              class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+            >
+              <option value="all" [selected]="filters().month === 'all'">Todos os meses</option>
+              @for (month of months(); track month) {
+                <option [value]="month" [selected]="filters().month === month">{{ monthLabel(month) }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="filter-category" class="text-sm font-medium text-slate-600">Filtrar por categoria</label>
+            <select
+              id="filter-category"
+              (change)="setFilter('category', $event)"
+              class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+            >
+              <option value="all" [selected]="filters().category === 'all'">Todas as categorias</option>
+              @for (category of categories; track category) {
+                <option [value]="category" [selected]="filters().category === category">{{ category }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <app-transaction-list
+            [transactions]="visible()"
+            [editingId]="editing()?.id ?? null"
+            (edit)="editing.set($event)"
+            (remove)="remove($event)"
+          />
+        </div>
+      </section>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <app-category-chart [data]="byCategory()" />
+      <app-monthly-chart [data]="byMonth()" />
+    </div>
+  </main>
+
+  <footer class="pb-8 text-center text-sm text-slate-500">
+    Os dados ficam salvos só neste navegador (localStorage).
+  </footer>
+</div>
